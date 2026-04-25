@@ -1,0 +1,169 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <conio.h>
+
+struct passenger {
+    char name[30];
+    char passport_no[20];
+};
+
+struct flight_booking {
+    char flight_name[40];
+    char source[30];
+    char destination[30];
+    int economy_tickets;
+    int business_tickets;
+    char departure_time[15];
+    int gate_no;
+    int total_cost;
+    int meal_addon;
+};
+
+// --- FLIGHT DATABASE ---
+void display_flight_list() {
+    printf("\n--- AVAILABLE FLIGHTS ---\n");
+    printf("1. Air India AI101       (Gate 1)\n");
+    printf("2. Indigo 6E202          (Gate 2)\n");
+    printf("3. Emirates EK303        (Gate 3)\n");
+    printf("4. Qatar Airways QA404   (Gate 4)\n");
+    printf("5. SpiceJet SG505        (Gate 5)\n");
+    printf("----------------------------------------\n");
+}
+
+// --- BOOKING LOGIC ---
+void book_flight_ticket() {
+    struct passenger p1;
+    struct flight_booking b1;
+    int flight_choice, meal_choice;
+    int economy_price = 5000;
+    int business_price = 12000;
+    int meal_price = 500;
+
+    printf("\n--- PASSENGER DETAILS ---\n");
+    printf("Enter Passenger Name: ");
+    scanf("%s", p1.name);
+
+    printf("Enter Passport Number: ");
+    scanf("%s", p1.passport_no);
+
+    printf("Enter Source City: ");
+    scanf("%s", b1.source);
+
+    printf("Enter Destination City: ");
+    scanf("%s", b1.destination);
+
+    system("cls");
+    display_flight_list();
+
+    printf("Select Flight Number: ");
+    scanf("%d", &flight_choice);
+
+    switch(flight_choice) {
+        case 1: strcpy(b1.flight_name, "Air India AI101"); b1.gate_no = 1; break;
+        case 2: strcpy(b1.flight_name, "Indigo 6E202"); b1.gate_no = 2; break;
+        case 3: strcpy(b1.flight_name, "Emirates EK303"); b1.gate_no = 3; break;
+        case 4: strcpy(b1.flight_name, "Qatar Airways QA404"); b1.gate_no = 4; break;
+        case 5: strcpy(b1.flight_name, "SpiceJet SG505"); b1.gate_no = 5; break;
+        default: printf("Error: Flight not found!\n"); return;
+    }
+
+    printf("\nEnter Departure Time (e.g., 10:30AM): ");
+    scanf("%s", b1.departure_time);
+
+    printf("\nTicket Pricing: Economy (Rs.5000) | Business (Rs.12000)\n");
+
+    printf("Number of Economy Tickets: ");
+    scanf("%d", &b1.economy_tickets);
+
+    printf("Number of Business Tickets: ");
+    scanf("%d", &b1.business_tickets);
+
+    printf("\nAdd Meal Package for Rs.500? (1 for Yes / 0 for No): ");
+    scanf("%d", &meal_choice);
+
+    b1.meal_addon = (meal_choice == 1) ? meal_price : 0;
+
+    // Calculate Total
+    b1.total_cost =
+        (b1.economy_tickets * economy_price) +
+        (b1.business_tickets * business_price) +
+        b1.meal_addon;
+
+    // Payment Simulation
+    system("cls");
+    printf("\n--- FLIGHT CHECKOUT ---\n");
+    printf("Total Amount to Pay: Rs.%d\n", b1.total_cost);
+
+    printf("Enter 4-digit PIN to Confirm Payment: ");
+    int pin;
+    scanf("%d", &pin);
+
+    printf("\nBooking Confirmed! Have a Safe Journey!\n");
+    getch();
+
+    // Generate Ticket
+    system("cls");
+    printf("\n****************************************");
+    printf("\n         FLIGHT BOARDING PASS          ");
+    printf("\n****************************************");
+    printf("\n Passenger Name: %s", p1.name);
+    printf("\n Passport No: %s", p1.passport_no);
+    printf("\n Flight: %s", b1.flight_name);
+    printf("\n Route: %s -> %s", b1.source, b1.destination);
+    printf("\n Gate No: %d | Departure: %s", b1.gate_no, b1.departure_time);
+    printf("\n Economy: %d | Business: %d", b1.economy_tickets, b1.business_tickets);
+
+    if(meal_choice == 1)
+        printf("\n + Meal Package Included");
+
+    printf("\n Total Paid: Rs.%d", b1.total_cost);
+    printf("\n****************************************");
+    printf("\n      THANK YOU FOR FLYING WITH US     ");
+    printf("\n****************************************\n");
+
+    // Save Booking to File
+    FILE *fp = fopen("flight_bookings.txt", "a");
+
+    if(fp != NULL) {
+        fprintf(fp,
+            "Flight: %s | Passenger: %s | Route: %s-%s | Total: Rs.%d\n",
+            b1.flight_name,
+            p1.name,
+            b1.source,
+            b1.destination,
+            b1.total_cost
+        );
+        fclose(fp);
+    }
+}
+
+// --- MAIN MENU ---
+int main() {
+    int choice;
+
+    while(1) {
+        printf("\n======================================\n");
+        printf("     WELCOME TO FLIGHT BOOKING SYS    \n");
+        printf("======================================\n");
+        printf("1. Book Flight Ticket\n");
+        printf("2. Exit\n");
+        printf("Choose an option: ");
+        scanf("%d", &choice);
+
+        switch(choice) {
+            case 1:
+                book_flight_ticket();
+                break;
+
+            case 2:
+                printf("Thank You! Goodbye!\n");
+                exit(0);
+
+            default:
+                printf("Invalid Choice! Try Again.\n");
+        }
+    }
+
+    return 0;
+}
